@@ -3,290 +3,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kho Lưu Trữ RBXM</title>
+    <title>RBX Archive — Kho Tài Nguyên</title>
     <style>
         :root {
-            --bg: #0a0a0a;
-            --card: #141414;
+            --bg: #000000;
+            --surface: #0a0a0a;
             --border: #262626;
-            --text: #f5f5f5;
-            --subtext: #888888;
-            --accent: #ffffff;
-            --accent-text: #000000;
+            --border-hover: #ffffff;
+            --text-main: #ffffff;
+            --text-sub: #888888;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding: 20px; max-width: 800px; margin: 0 auto; padding-bottom: 90px; }
-
-        header { margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
-        h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
-        p.desc { color: var(--subtext); font-size: 0.85rem; margin-top: 4px; }
-
-        .search-box { position: relative; margin-bottom: 20px; }
-        .search-box input {
-            width: 100%; padding: 12px 16px; border-radius: 12px;
-            background: var(--card); border: 1px solid var(--border);
-            color: var(--text); font-size: 0.95rem; outline: none; transition: 0.2s;
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
         }
-        .search-box input:focus { border-color: #555; }
-
-        .file-list { display: flex; flex-direction: column; gap: 10px; }
-        .file-item {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--card); border: 1px solid var(--border);
-            padding: 14px 16px; border-radius: 12px; gap: 12px;
+        header {
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
         }
-        .file-info { overflow: hidden; }
-        .file-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .file-size { font-size: 0.78rem; color: var(--subtext); margin-top: 3px; }
-
-        .actions { display: flex; gap: 8px; flex-shrink: 0; }
-        .btn {
-            padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
-            cursor: pointer; text-decoration: none; border: none; transition: 0.15s;
+        header h1 { margin: 0; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; }
+        header p { color: var(--text-sub); margin: 8px 0 0; font-size: 14px; }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px 80px;
         }
-        .btn-download { background: var(--accent); color: var(--accent-text); }
-        .btn-download:active { opacity: 0.8; }
-        .btn-copy { background: #222; color: var(--text); border: 1px solid #333; }
-
-        .fab {
-            position: fixed; bottom: 24px; right: 24px;
-            width: 56px; height: 56px; border-radius: 50%;
-            background: var(--accent); color: var(--accent-text);
-            font-size: 28px; font-weight: 400; border: none;
-            box-shadow: 0 4px 20px rgba(255,255,255,0.15);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            z-index: 100; transition: transform 0.2s;
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 15px;
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text-main);
+            margin-bottom: 30px;
+            outline: none;
+            transition: border 0.2s;
         }
-        .fab:active { transform: scale(0.92); }
+        .search-box:focus { border-color: var(--border-hover); }
 
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border: 1px solid var(--text-main);
+            margin-bottom: 14px;
+            width: fit-content;
+        }
+        .badge.rbxl {
+            background-color: var(--text-main);
+            color: var(--bg);
+        }
+        .card h3 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+        .card p { color: var(--text-sub); font-size: 14px; margin: 0 0 24px; line-height: 1.5; }
+        
+        .btn-download {
+            display: block;
+            text-align: center;
+            background-color: var(--text-main);
+            color: var(--bg);
+            text-decoration: none;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid var(--text-main);
+            transition: all 0.2s;
+        }
+        .btn-download:hover {
+            background-color: var(--bg);
+            color: var(--text-main);
+        }
+
+        /* Nút dấu + nổi ở góc màn hình */
+        .fab-upload {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--text-main);
+            color: var(--bg);
+            border: 2px solid var(--text-main);
+            border-radius: 50%;
+            font-size: 32px;
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
+            transition: transform 0.2s, background 0.2s;
+            z-index: 100;
+        }
+        .fab-upload:hover {
+            transform: scale(1.08);
+            background-color: var(--bg);
+            color: var(--text-main);
+        }
+
+        /* Cửa sổ Popup đăng tải */
         .modal {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
-            z-index: 200; align-items: center; justify-content: center; padding: 20px;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
         }
         .modal.active { display: flex; }
         .modal-content {
-            background: var(--card); border: 1px solid var(--border);
-            width: 100%; max-width: 420px; border-radius: 16px; padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border-hover);
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
         }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .close-btn { background: none; border: none; color: var(--subtext); font-size: 22px; cursor: pointer; }
-
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 0.82rem; color: var(--subtext); margin-bottom: 6px; }
-        .form-group input[type="password"], .form-group input[type="file"] {
-            width: 100%; padding: 10px; border-radius: 8px;
-            background: #0a0a0a; border: 1px solid var(--border); color: var(--text); font-size: 0.85rem;
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
         }
-        .submit-btn {
-            width: 100%; padding: 12px; border-radius: 10px;
-            background: var(--accent); color: var(--accent-text);
-            font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer; margin-top: 6px;
+        .modal-header h2 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; }
+        .close-btn { background: none; border: none; color: var(--text-main); font-size: 24px; cursor: pointer; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 6px; text-transform: uppercase; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: inherit;
         }
-        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .status { font-size: 0.82rem; margin-top: 10px; text-align: center; color: #aaa; }
-        .empty { text-align: center; color: var(--subtext); padding: 40px 0; font-size: 0.9rem; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--text-main); outline: none; }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--text-main);
+            color: var(--bg);
+            border: 1px solid var(--text-main);
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        #statusMsg { margin-top: 12px; font-size: 13px; text-align: center; }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>RBXM Assets</h1>
-        <p class="desc">Kho lưu trữ model &amp; script Roblox (.rbxm / .rbxmx)</p>
-    </header>
+<header>
+    <h1>RBX STUDIO ARCHIVE</h1>
+    <p>Kho lưu trữ & chia sẻ Models (.rbxm) / Places (.rbxl)</p>
+</header>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Tìm kiếm tên file...">
-    </div>
+<div class="container">
+    <input type="text" id="searchInput" class="search-box" placeholder="Tìm kiếm tài nguyên..." onkeyup="filterAssets()">
+    <div class="grid" id="assetGrid">Đang tải dữ liệu...</div>
+</div>
 
-    <div class="file-list" id="fileList">
-        <div class="empty">Đang tải danh sách file...</div>
-    </div>
+<!-- Nút dấu + ở góc dưới bên phải -->
+<button class="fab-upload" onclick="openModal()" title="Đăng tải file mới">+</button>
 
-    <button class="fab" id="openModalBtn" title="Đăng tải file mới">+</button>
-
-    <div class="modal" id="uploadModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Đăng tải File RBXM</h3>
-                <button class="close-btn" id="closeModalBtn">&times;</button>
-            </div>
-            <div class="form-group">
-                <label>GitHub Token (Tự động lưu trên máy bạn)</label>
-                <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx...">
-            </div>
-            <div class="form-group">
-                <label>Chọn file (.rbxm hoặc .rbxmx)</label>
-                <input type="file" id="fileInput" accept=".rbxm,.rbxmx">
-            </div>
-            <button class="submit-btn" id="uploadBtn">Đăng tải lên GitHub</button>
-            <div class="status" id="statusText"></div>
+<!-- Popup Form Upload -->
+<div class="modal" id="uploadModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Đăng Tải Tài Nguyên</h2>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
         </div>
+        <div class="form-group">
+            <label>GitHub Token (Chỉ cần nhập 1 lần, máy sẽ tự nhớ)</label>
+            <input type="password" id="ghToken" placeholder="github_pat_...">
+        </div>
+        <div class="form-group">
+            <label>Tên hiển thị</label>
+            <input type="text" id="assetName" placeholder="VD: Hệ thống Combat Kiếm">
+        </div>
+        <div class="form-group">
+            <label>Mô tả ngắn</label>
+            <textarea id="assetDesc" rows="2" placeholder="Mô tả chức năng, hướng dẫn sử dụng..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Chọn file (.rbxm hoặc .rbxl)</label>
+            <input type="file" id="assetFile" accept=".rbxm,.rbxl">
+        </div>
+        <button class="btn-submit" id="submitBtn" onclick="uploadAsset()">Tải Lên GitHub</button>
+        <div id="statusMsg"></div>
     </div>
+</div>
 
-    <script>
-        const GITHUB_USER = "htu362306-web";
-        const GITHUB_REPO = "htu362306-web.github.io";
-        const FOLDER_PATH = "files";
+<script>
+    // ==========================================
+    // CẤU HÌNH CỦA BẠN (HÃY SỬA 2 DÒNG NÀY)
+    // ==========================================
+    const GITHUB_USER = "TEN-TAI-KHOAN-CUA-BAN"; // VD: "nguyenvana"
+    const REPO_NAME = "TEN-KHO-LUU-TRU";         // VD: "roblox-assets"
+    // ==========================================
 
-        let allFiles = [];
-        const fileListEl = document.getElementById("fileList");
-        const searchInput = document.getElementById("searchInput");
-        const modal = document.getElementById("uploadModal");
-        const tokenInput = document.getElementById("ghToken");
-        const statusText = document.getElementById("statusText");
+    let allAssets = [];
 
-        tokenInput.value = localStorage.getItem("gh_rbxm_token") || "";
-
-        function formatBytes(bytes) {
-            if (!bytes) return "0 B";
-            const k = 1024;
-            const sizes = ["B", "KB", "MB"];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
-        }
-
-        async function fetchFiles() {
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${FOLDER_PATH}?t=${Date.now()}`);
-                if (res.status === 404) {
-                    allFiles = [];
-                    fileListEl.innerHTML = `<div class="empty">Thư mục "${FOLDER_PATH}" chưa có file nào. Bấm nút + để đăng file đầu tiên!</div>`;
-                    return;
-                }
-                if (!res.ok) {
-                    const err = await res.json().catch(() => ({}));
-                    throw new Error(err.message || `HTTP ${res.status}`);
-                }
-                const data = await res.json();
-                if (!Array.isArray(data)) {
-                    allFiles = [];
-                    renderFiles(allFiles);
-                    return;
-                }
-                allFiles = data.filter(item => item.type === "file" && (item.name.endsWith(".rbxm") || item.name.endsWith(".rbxmx")));
-                renderFiles(allFiles);
-            } catch (err) {
-                fileListEl.innerHTML = `<div class="empty">Không thể tải danh sách: ${err.message}</div>`;
-            }
-        }
-
-        function renderFiles(files) {
-            if (files.length === 0) {
-                fileListEl.innerHTML = `<div class="empty">Không tìm thấy file nào phù hợp.</div>`;
+    // Tải danh sách file từ file data.json trên GitHub
+    async function loadAssets() {
+        const grid = document.getElementById('assetGrid');
+        try {
+            // Thêm timestamp để tránh cache trình duyệt khi vừa up file mới
+            const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/data.json?t=${Date.now()}`);
+            if (!res.ok) {
+                grid.innerHTML = '<p style="color:#888">Chưa có tài nguyên nào. Hãy bấm nút + ở góc dưới để đăng file đầu tiên!</p>';
                 return;
             }
-            fileListEl.innerHTML = files.map(file => `
-                <div class="file-item">
-                    <div class="file-info">
-                        <div class="file-name">${file.name}</div>
-                        <div class="file-size">${formatBytes(file.size)}</div>
+            allAssets = await res.json();
+            renderAssets(allAssets);
+        } catch (err) {
+            grid.innerHTML = '<p style="color:#888">Chưa có dữ liệu. Bấm nút + để đăng tải file đầu tiên.</p>';
+        }
+    }
+
+    function renderAssets(list) {
+        const grid = document.getElementById('assetGrid');
+        grid.innerHTML = '';
+        list.forEach(item => {
+            const isRbxl = item.type.toLowerCase() === 'rbxl';
+            grid.innerHTML += `
+                <div class="card">
+                    <div>
+                        <span class="badge ${isRbxl ? 'rbxl' : ''}">.${item.type.toUpperCase()}</span>
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
                     </div>
-                    <div class="actions">
-                        <button class="btn btn-copy" onclick="copyLink('${file.download_url}', this)">Link</button>
-                        <a class="btn btn-download" href="${file.download_url}" download="${file.name}">Tải xuống</a>
-                    </div>
+                    <a href="${item.fileUrl}" download class="btn-download">Tải Xuống</a>
                 </div>
-            `).join("");
-        }
-
-        function copyLink(url, btn) {
-            navigator.clipboard.writeText(url);
-            const old = btn.innerText;
-            btn.innerText = "Đã chép";
-            setTimeout(() => { btn.innerText = old; }, 1500);
-        }
-
-        searchInput.addEventListener("input", (e) => {
-            const keyword = e.target.value.toLowerCase().trim();
-            const filtered = allFiles.filter(f => f.name.toLowerCase().includes(keyword));
-            renderFiles(filtered);
+            `;
         });
+    }
 
-        document.getElementById("openModalBtn").onclick = () => {
-            modal.classList.add("active");
-            statusText.innerText = "";
-        };
-        document.getElementById("closeModalBtn").onclick = () => {
-            modal.classList.remove("active");
-        };
+    function filterAssets() {
+        const keyword = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = allAssets.filter(item => 
+            item.name.toLowerCase().includes(keyword) || 
+            item.desc.toLowerCase().includes(keyword)
+        );
+        renderAssets(filtered);
+    }
 
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => {
-                    const base64 = reader.result.split(",")[1];
-                    if (!base64) reject(new Error("File rỗng"));
-                    else resolve(base64);
-                };
-                reader.onerror = error => reject(error);
-            });
+    // Xử lý Popup
+    function openModal() {
+        document.getElementById('uploadModal').classList.add('active');
+        const savedToken = localStorage.getItem('rbx_gh_token');
+        if (savedToken) document.getElementById('ghToken').value = savedToken;
+    }
+    function closeModal() {
+        document.getElementById('uploadModal').classList.remove('active');
+        document.getElementById('statusMsg').innerText = '';
+    }
+
+    // Chuyển file sang Base64 để gửi qua GitHub API
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = error => reject(error);
+    });
+
+    // Hàm Upload lên GitHub
+    async function uploadAsset() {
+        const token = document.getElementById('ghToken').value.trim();
+        const name = document.getElementById('assetName').value.trim();
+        const desc = document.getElementById('assetDesc').value.trim();
+        const fileInput = document.getElementById('assetFile');
+        const status = document.getElementById('statusMsg');
+        const btn = document.getElementById('submitBtn');
+
+        if (!token || !name || !fileInput.files.length) {
+            status.innerText = "⚠️ Vui lòng nhập Token, Tên và chọn File!";
+            return;
         }
 
-        document.getElementById("uploadBtn").onclick = async () => {
-            const token = tokenInput.value.trim();
-            const file = document.getElementById("fileInput").files[0];
+        const file = fileInput.files[0];
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext !== 'rbxm' && ext !== 'rbxl') {
+            status.innerText = "⚠️ Chỉ hỗ trợ file .rbxm hoặc .rbxl!";
+            return;
+        }
 
-            if (!token) {
-                statusText.innerText = "Vui lòng nhập GitHub Token!";
-                return;
-            }
-            if (!file) {
-                statusText.innerText = "Vui lòng chọn file .rbxm hoặc .rbxmx!";
-                return;
-            }
+        // Lưu token vào trình duyệt cho lần sau
+        localStorage.setItem('rbx_gh_token', token);
+        btn.disabled = true;
+        status.innerText = "⏳ Đang tải file lên GitHub...";
 
-            localStorage.setItem("gh_rbxm_token", token);
-            const uploadBtn = document.getElementById("uploadBtn");
-            uploadBtn.disabled = true;
-            statusText.innerText = "Đang mã hóa và đẩy lên GitHub...";
+        try {
+            const cleanFileName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, '');
+            const filePath = `files/${cleanFileName}`;
+            const base64Content = await toBase64(file);
 
-            try {
-                const base64Content = await fileToBase64(file);
-                const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${FOLDER_PATH}/${encodeURIComponent(file.name)}`;
-
-                let sha = null;
-                const checkRes = await fetch(apiUrl, { headers: { "Authorization": `token ${token}` } });
-                if (checkRes.ok) {
-                    const existing = await checkRes.json();
-                    sha = existing.sha;
-                }
-
-                const body = {
-                    message: `Upload ${file.name}`,
+            // 1. Upload file .rbxm/.rbxl lên thư mục files/
+            const uploadRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${filePath}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: `Upload ${cleanFileName}`,
                     content: base64Content
-                };
-                if (sha) body.sha = sha;
+                })
+            });
 
-                const uploadRes = await fetch(apiUrl, {
-                    method: "PUT",
-                    headers: {
-                        "Authorization": `token ${token}`,
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(body)
-                });
+            if (!uploadRes.ok) throw new Error("Lỗi xác thực Token hoặc tên Repo không đúng!");
 
-                if (!uploadRes.ok) {
-                    const errData = await uploadRes.json().catch(() => ({}));
-                    throw new Error(errData.message || "Upload thất bại");
-                }
+            status.innerText = "⏳ Đang cập nhật danh sách web...";
 
-                statusText.innerText = "Đăng tải thành công! Đang cập nhật danh sách...";
-                document.getElementById("fileInput").value = "";
-                setTimeout(() => {
-                    modal.classList.remove("active");
-                    fetchFiles();
-                }, 1200);
-            } catch (err) {
-                statusText.innerText = "Lỗi: " + err.message;
-            } finally {
-                uploadBtn.disabled = false;
+            // 2. Lấy file data.json hiện tại (nếu có) để nối thêm dữ liệu mới
+            let sha = null;
+            let currentData = [];
+            const dataRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/data.json`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (dataRes.ok) {
+                const dataJson = await dataRes.json();
+                sha = dataJson.sha;
+                currentData = JSON.parse(decodeURIComponent(escape(atob(dataJson.content))));
             }
-        };
 
-        fetchFiles();
-    </script>
+            // Thêm item mới lên đầu danh sách
+            currentData.unshift({
+                name: name,
+                type: ext,
+                desc: desc || "Không có mô tả.",
+                fileUrl: `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/${filePath}`
+            });
+
+            // 3. Lưu lại file data.json lên GitHub
+            const updatedBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentData, null, 2))));
+            const updateDataRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/data.json`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: `Add ${name} to database`,
+                    content: updatedBase64,
+                    sha: sha
+                })
+            });
+
+            if (!updateDataRes.ok) throw new Error("Không thể cập nhật danh sách!");
+
+            status.innerText = "✅ Đăng tải thành công!";
+            allAssets = currentData;
+            renderAssets(allAssets);
+            
+            setTimeout(() => {
+                closeModal();
+                document.getElementById('assetName').value = '';
+                document.getElementById('assetDesc').value = '';
+                document.getElementById('assetFile').value = '';
+                btn.disabled = false;
+            }, 1500);
+
+        } catch (error) {
+            status.innerText = "❌ Lỗi: " + error.message;
+            btn.disabled = false;
+        }
+    }
+
+    // Khởi chạy
+    loadAssets();
+</script>
+
 </body>
 </html>
